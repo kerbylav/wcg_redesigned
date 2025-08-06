@@ -1,0 +1,16 @@
+{
+    "name": "Мастерская писателей",
+    "short_name": "МП",
+    "background_color": "#1f2937",
+    "display": "standalone",
+    "description": "Социальная сетевая платформа для писателей с блогами, темами, комментариями и инструментами для письма.",
+    "theme_color": "#1f2937",
+    "start_url": "/",
+    "icons": [
+        {
+            "src": "logo.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}
