@@ -1,0 +1,33 @@
+# System Service Logs
+/home/kerby/writercenter.ru/logs/*.log {
+    daily
+    rotate 7
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    create 0664 www-data www-data
+    dateext
+    dateformat -%Y%m%d
+    
+    # Smaller size threshold for service logs
+    size 50M
+}
+
+# PHP-FPM specific logs
+/home/kerby/writercenter.ru/logs/php-fpm-*.log {
+    daily
+    rotate 7
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    size 20M
+    
+    postrotate
+        # Note: We use copytruncate so no signal needed
+        echo "$(date '+%Y-%m-%d %H:%M:%S') - Rotated PHP-FPM logs" >> /home/kerby/writercenter.ru/logs/logrotate.log
+    endscript
+}

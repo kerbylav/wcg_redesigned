@@ -1,0 +1,19 @@
+services:
+  # Nginx web server
+  nginx:
+    ports:
+      - "127.0.0.1:8999:80"
+    environment:
+      - VIRTUAL_HOST=redesigned.writercenter.test
+    networks:
+      - default
+      - reverse-proxy_rvproxy
+  php:
+    user: ""
+  mysql:
+    ports:
+      - "33333:3306"
+
+networks:
+  reverse-proxy_rvproxy:
+    external: true

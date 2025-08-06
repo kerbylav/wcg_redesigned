@@ -1,0 +1,61 @@
+# Docker Compose logging configuration overlay
+# This file configures log rotation for all services to prevent disk space issues
+# 
+# To use this file, either:
+# 1. Run: docker compose -f docker-compose.yml -f docker-compose.logging.yml up -d
+# 2. Or set COMPOSE_FILE environment variable: export COMPOSE_FILE=docker-compose.yml:docker-compose.logging.yml
+# 3. Or rename this to docker-compose.override.yml (if not using other overrides)
+
+services:
+  # Apply logging configuration to all services
+  php:
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+
+  php-cron:
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  image-optimizer:
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+
+  nginx:
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"  # Nginx may have more logs
+        max-file: "5"
+
+  mysql:
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"  # Database logs can be verbose
+        max-file: "3"
+
+  redis:
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+  mailhog:
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
+

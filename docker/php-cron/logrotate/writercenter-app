@@ -1,0 +1,28 @@
+# WriterCenter Application Logs
+/app/logs/*.log {
+    daily
+    rotate 14
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    create 0664 www-data www-data
+    dateext
+    dateformat -%Y%m%d
+    
+    # Size threshold - rotate if larger than 100MB
+    size 100M
+    
+    # Don't rotate empty logs
+    notifempty
+    
+    # Continue even if some logs are missing
+    missingok
+    
+    sharedscripts
+    postrotate
+        # Log rotation event
+        echo "$(date '+%Y-%m-%d %H:%M:%S') - Rotated application logs" >> /app/logs/logrotate.log
+    endscript
+}

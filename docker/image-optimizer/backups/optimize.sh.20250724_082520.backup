@@ -1,0 +1,48 @@
+#!/bin/bash
+# Image optimization script with best practices
+
+# Change to a directory the optimizer user can access
+cd /data || exit 1
+
+LOG_FILE="/var/log/cron/image-optimization.log"
+LOCK_FILE="/var/run/image-optimizer.lock"
+
+# Get age days from environment or use default
+AGE_DAYS="${IMAGE_OPTIMIZATION_AGE_DAYS:-7}"
+
+# Check for lock file to prevent concurrent runs
+if [ -f "$LOCK_FILE" ]; then
+    echo "$(date): Optimization already running, exiting" >> "$LOG_FILE"
+    exit 0
+fi
+
+# Create lock file
+touch "$LOCK_FILE"
+
+# Function to clean up lock file on exit
+cleanup() {
+    rm -f "$LOCK_FILE"
+}
+trap cleanup EXIT
+
+echo "$(date): Starting image optimization (processing images from last ${AGE_DAYS} days)" >> "$LOG_FILE"
+
+# Optimize JPEGs modified in the last N days
+echo "$(date): Optimizing JPEG images..." >> "$LOG_FILE"
+find /data/uploads -mtime -${AGE_DAYS} \( -iname "*.jpg" -o -iname "*.jpeg" \) -type f -print0 | \
+    xargs -0 -P 4 -I {} /bin/nice -n 10 /usr/bin/ionice -c2 -n7 \
+    jpegoptim --max=82 --all-progressive --strip-all --preserve --totals {}
+
+# Optimize PNGs modified in the last N days
+echo "$(date): Optimizing PNG images..." >> "$LOG_FILE"
+find /data/uploads -mtime -${AGE_DAYS} -iname "*.png" -type f -print0 | \
+    xargs -0 -P 4 -I {} /bin/nice -n 10 /usr/bin/ionice -c2 -n7 \
+    optipng -o7 -preserve {}
+
+# Optimize GIFs if needed
+echo "$(date): Optimizing GIF images..." >> "$LOG_FILE"
+find /data/uploads -mtime -${AGE_DAYS} -iname "*.gif" -type f -print0 | \
+    xargs -0 -P 4 -I {} /bin/nice -n 10 /usr/bin/ionice -c2 -n7 \
+    gifsicle --batch --optimize=3 {}
+
+echo "$(date): Image optimization completed" >> "$LOG_FILE"

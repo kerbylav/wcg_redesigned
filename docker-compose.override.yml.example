@@ -1,0 +1,34 @@
+# Local Development Docker Compose Override Configuration
+# 
+# This file contains local development-specific settings.
+# To use: Copy this file to docker-compose.override.yml and adjust values as needed.
+# 
+# Docker Compose automatically loads docker-compose.override.yml if it exists,
+# so you don't need to specify it with -f flag.
+
+services:
+  # MySQL
+  mysql:
+    ports:
+      - "33333:3306"
+
+  # Nginx web server
+  nginx:
+    environment:
+      - VIRTUAL_HOST=new.writercenter.test
+    networks:
+      - default
+      - reverse-proxy_rvproxy
+
+  # Mailhog
+  mailhog:
+    command: ["-auth-file=/auth/auth.txt"]
+    volumes:
+      - ./mailhog/auth.txt:/auth/auth.txt:ro
+    ports:
+      - "8025:8025"
+
+
+networks:
+  reverse-proxy_rvproxy:
+    external: true

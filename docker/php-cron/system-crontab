@@ -1,0 +1,7 @@
+# System crontab for root - part of the image, not user-editable
+
+# Healthcheck - touch file every minute
+* * * * * touch /app/tmp/cron-healthcheck
+
+# Logrotate - run daily at 3:17 AM
+17 3 * * * /usr/sbin/logrotate /etc/logrotate.d/writercenter

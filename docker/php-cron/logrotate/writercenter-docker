@@ -1,0 +1,41 @@
+# Sphinx Search Engine Logs
+/logs/sphinx/*.log {
+    daily
+    rotate 7
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    dateext
+    dateformat -%Y%m%d
+    
+    # Sphinx logs can grow quickly during reindexing
+    size 100M
+    
+    sharedscripts
+    postrotate
+        echo "$(date '+%Y-%m-%d %H:%M:%S') - Rotated Sphinx logs" >> /home/kerby/writercenter.ru/logs/logrotate.log
+    endscript
+}
+
+# Image Optimizer Logs
+/logs/image-optimizer/*.log {
+    weekly
+    rotate 4
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    dateext
+    dateformat -%Y%m%d
+    
+    # These logs are less critical
+    size 50M
+}
+
+# Exclude binary Sphinx files
+/logs/sphinx/binlog.* {
+    # Explicitly exclude binary logs
+}

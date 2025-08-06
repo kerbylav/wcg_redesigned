@@ -1,0 +1,10 @@
+# Global settings for WriterCenter logs
+# Include all sub-configurations
+include /etc/logrotate.d/writercenter-*
+
+# Global defaults
+compress
+delaycompress
+missingok
+notifempty
+copytruncate

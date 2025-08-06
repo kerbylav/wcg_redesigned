@@ -1,0 +1,126 @@
+# Production Docker Compose Override Configuration
+# 
+# This file contains production-specific settings including resource limits.
+# To use: Copy this file to docker-compose.prod.yml and adjust values as needed.
+# 
+# Run with: docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# Note: These resource limits work with standard docker-compose (not swarm mode).
+# For Docker Swarm deployments, use deploy.resources syntax instead.
+
+services:
+  # PHP-FPM 7.0 service
+  php:
+    # CPU limit: 1 CPU core
+    cpus: 1.0
+    # Memory limit: 512MB
+    mem_limit: 512m
+    # Memory soft limit (reservation): 128MB
+    mem_reservation: 128m
+    # Disable swap for better performance predictability
+    memswap_limit: 512m
+    # OOM score adjustment (lower = less likely to be killed)
+    oom_score_adj: -500
+
+  # PHP Cron service
+  php-cron:
+    cpus: 0.5
+    mem_limit: 256m
+    mem_reservation: 64m
+    memswap_limit: 256m
+    oom_score_adj: -300
+
+  # Image Optimizer service
+  image-optimizer:
+    cpus: 0.5
+    mem_limit: 512m
+    mem_reservation: 128m
+    memswap_limit: 512m
+    oom_score_adj: -400
+
+  # Nginx web server
+  nginx:
+    cpus: 0.5
+    mem_limit: 256m
+    mem_reservation: 64m
+    memswap_limit: 256m
+    # Nginx is critical, give it priority
+    oom_score_adj: -800
+
+  # MySQL database
+  mysql:
+    cpus: 2.0
+    mem_limit: 1g
+    mem_reservation: 512m
+    memswap_limit: 1g
+    # MySQL is most critical, highest priority
+    oom_score_adj: -1000
+    # Additional MySQL-specific settings
+    environment:
+      # Performance tuning for production
+      MYSQL_INNODB_BUFFER_POOL_SIZE: 512M
+      MYSQL_INNODB_LOG_FILE_SIZE: 128M
+      MYSQL_MAX_CONNECTIONS: 200
+
+  # Redis 6 cache
+  redis:
+    cpus: 0.5
+    mem_limit: 256m
+    mem_reservation: 64m
+    memswap_limit: 256m
+    oom_score_adj: -700
+    # Redis-specific production settings
+    command: >
+      redis-server
+      --maxmemory 200mb
+      --maxmemory-policy allkeys-lru
+      --save 900 1
+      --save 300 10
+      --save 60 10000
+
+  # Mail server (MailHog) - Consider replacing with real SMTP in production
+  mailhog:
+    cpus: 0.25
+    mem_limit: 128m
+    mem_reservation: 32m
+    memswap_limit: 128m
+    # Note: In production, you should replace MailHog with a real mail server
+    # or SMTP relay service like SendGrid, AWS SES, or Postfix
+
+# Production-specific network configuration
+networks:
+  default:
+    driver_opts:
+      com.docker.network.driver.mtu: 1450  # Adjust if needed for cloud environments
+
+# Additional production considerations:
+# 
+# 1. Volume Performance:
+#    Consider using named volumes with specific drivers for better performance:
+#    volumes:
+#      mysql_data:
+#        driver: local
+#        driver_opts:
+#          type: none
+#          o: bind
+#          device: /path/to/fast/storage/mysql
+#
+# 2. Logging:
+#    Configure centralized logging for all services:
+#    logging:
+#      driver: "json-file"
+#      options:
+#        max-size: "10m"
+#        max-file: "3"
+#
+# 3. Security:
+#    - Use secrets management for sensitive data
+#    - Enable read-only root filesystem where possible
+#    - Drop unnecessary capabilities
+#    - Use non-root users (already configured)
+#
+# 4. Monitoring:
+#    Consider adding Prometheus exporters or other monitoring agents
+#
+# 5. Backup:
+#    Implement regular backup strategies for volumes, especially mysql_data

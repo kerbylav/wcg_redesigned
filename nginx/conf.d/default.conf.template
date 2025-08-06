@@ -1,0 +1,297 @@
+# Increase map hash sizes for large redirect maps
+map_hash_bucket_size 2048;
+map_hash_max_size 16384;
+
+# Include redirect map if it exists
+map $request_uri $redirect_target {
+    default "";
+    include /home/kerby/writercenter.ru/www/nginx-redirects.map;
+}
+
+server {
+    listen 80;
+    server_name ${SERVER_NAME};
+    root /home/kerby/writercenter.ru/www;
+    index index.php index.html;
+
+    charset utf-8;
+
+    # Real IP configuration to get actual client IPs in Docker
+    # Trust Docker bridge networks
+    set_real_ip_from 172.16.0.0/12;  # Docker default range (includes 172.16.x.x - 172.31.x.x)
+    set_real_ip_from 10.0.0.0/8;     # Private network range
+    set_real_ip_from 192.168.0.0/16; # Local network range
+    set_real_ip_from 127.0.0.1;      # Localhost
+    
+    # Trust Cloudflare IPs (IPv4)
+    set_real_ip_from 173.245.48.0/20;
+    set_real_ip_from 103.21.244.0/22;
+    set_real_ip_from 103.22.200.0/22;
+    set_real_ip_from 103.31.4.0/22;
+    set_real_ip_from 141.101.64.0/18;
+    set_real_ip_from 108.162.192.0/18;
+    set_real_ip_from 190.93.240.0/20;
+    set_real_ip_from 188.114.96.0/20;
+    set_real_ip_from 197.234.240.0/22;
+    set_real_ip_from 198.41.128.0/17;
+    set_real_ip_from 162.158.0.0/15;
+    set_real_ip_from 104.16.0.0/13;
+    set_real_ip_from 104.24.0.0/14;
+    set_real_ip_from 172.64.0.0/13;
+    set_real_ip_from 131.0.72.0/22;
+    
+    # Trust Cloudflare IPs (IPv6)
+    set_real_ip_from 2400:cb00::/32;
+    set_real_ip_from 2606:4700::/32;
+    set_real_ip_from 2803:f800::/32;
+    set_real_ip_from 2405:b500::/32;
+    set_real_ip_from 2405:8100::/32;
+    set_real_ip_from 2a06:98c0::/29;
+    set_real_ip_from 2c0f:f248::/32;
+    
+    # Use X-Forwarded-For to get real IP (standard for proxies)
+    # If behind Cloudflare, you can also use: real_ip_header CF-Connecting-IP;
+    real_ip_header X-Forwarded-For;
+    # Enable recursive search to find the real client IP
+    real_ip_recursive on;
+
+    # Check redirect map first for fast redirects
+    if ($redirect_target) {
+        return 301 $redirect_target;
+    }
+
+    # Security headers are now handled by upstream proxy
+    
+    # Client max body size for uploads
+    client_max_body_size 8M;
+
+    # Security blocks are now handled by upstream proxy
+
+    # URL Rewrites are now handled by upstream proxy
+
+    # IP restriction check variables
+    set $ip_denied 0;
+    
+    # Access denied page location - always accessible
+    location = /access_denied.html {
+        # Always allow access to the access denied page itself
+        allow all;
+        
+        # Replace IP placeholder with actual client IP
+        sub_filter '{{IP_ADDRESS}}' '$remote_addr';
+        sub_filter_once on;
+        
+        # Disable caching for this page
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+        add_header Pragma "no-cache";
+        add_header Expires "0";
+    }
+    
+    # Include IP restrictions (if file exists)
+    # This sets up allow/deny rules globally
+    include /etc/nginx/includes/ip-restrictions.conf;
+    
+    # Custom error page for 403 (Access Denied)
+    error_page 403 /access_denied.html;
+
+    # Maintenance mode check
+    if (-f $document_root/maintenance.html) {
+        set $maintenance 1;
+    }
+
+    # Health check endpoint - always available
+    location = /healthcheck {
+        access_log off;
+        return 200 "OK\n";
+        add_header Content-Type text/plain;
+    }
+
+    # Security blocks are now handled by upstream proxy
+
+    # Serve maintenance page for all requests except healthcheck
+    location / {
+        if ($maintenance = 1) {
+            return 503;
+        }
+        
+        # Add trailing slash for non-POST requests (from production)
+        if ($request_method != POST ) {
+            rewrite ^([^.]*[^/])$ $1/ permanent;
+        }
+        
+        # Rewrite non-static files to index.php (from production)
+        if ($request_filename !~ "\.(js|htc|ico|css|jpg|jpeg|gif|png|zip|tgz|gz|rar|bz2|doc|xls|exe|pdf|ppt|txt|tar|wav|bmp|rtf|xsl|woff|woff2|ttf|json|eot|svg)$") {
+            rewrite ^(.*) /index.php last;
+        }
+        
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    # Custom 503 error page
+    error_page 503 @maintenance;
+    location @maintenance {
+        rewrite ^(.*)$ /maintenance.html break;
+    }
+
+    # Direct file delivery optimizations
+    location = /favicon.ico {
+        if ($maintenance = 1) {
+            return 503;
+        }
+        access_log off;
+        log_not_found off;
+        # Cache headers handled by upstream proxy
+    }
+
+    location = /robots.txt {
+        if ($maintenance = 1) {
+            return 503;
+        }
+        access_log off;
+        log_not_found off;
+        # Cache headers handled by upstream proxy
+    }
+
+    # Static file handling from production
+    
+    # Uploads directory
+    location /uploads/ {
+        if ($maintenance = 1) {
+            return 503;
+        }
+        access_log off;
+        # Cache headers handled by upstream proxy
+    }
+
+    # Template cache
+    location /templates/cache/ {
+        if ($maintenance = 1) {
+            return 503;
+        }
+        access_log off;
+        # Cache headers handled by upstream proxy
+    }
+
+    # Social theme images
+    location /templates/skin/social/images/ {
+        if ($maintenance = 1) {
+            return 503;
+        }
+        access_log off;
+        # Cache headers handled by upstream proxy
+    }
+
+    # Social theme JS
+    location /templates/skin/social/js/ {
+        if ($maintenance = 1) {
+            return 503;
+        }
+        access_log off;
+        # Cache headers handled by upstream proxy
+    }
+    
+    # General static files caching
+    location ~* ^.+\.(js|htc|ico|css|jpg|jpeg|gif|png|zip|tgz|gz|rar|bz2|doc|xls|exe|pdf|ppt|txt|tar|wav|bmp|rtf|xsl|woff|woff2|ttf|htm|json|eot|svg)$ {
+        if ($maintenance = 1) {
+            return 503;
+        }
+        access_log off;
+        # Cache headers handled by upstream proxy
+    }
+
+    # Logging configuration
+    # Note: log_format must be defined in http context (main nginx.conf)
+    # This uses the 'combined' format which includes client IP via $remote_addr
+    access_log /var/log/nginx/${SERVER_NAME}-access.log combined;
+    error_log /var/log/nginx/${SERVER_NAME}-error.log error;
+
+    error_page 404 /index.php;
+
+    # Deny access to all markdown files
+    location ~ \.md$ {
+        deny all;
+        return 404;
+    }
+
+    # Special paths from production
+    
+    # Concept files (requires different root)
+    location ~* ^\/concept\/.+$ {
+        auth_basic off;
+        root /home/lodinrus/;
+        access_log off;
+        expires 2w;
+    }
+    
+    # SmartAdmin assets
+    location ~* ^\/smartadmin\/(.+)\.(js|htc|ico|css|jpg|jpeg|gif|png|zip|tgz|gz|rar|bz2|doc|xls|exe|pdf|ppt|txt|tar|wav|bmp|rtf|htm|xsl|ttf|html|woff|json2|json|eot|svg)$ {
+        auth_basic off;
+        root /home/kerby/writercenter.ru/www/;
+        # Note: In production these are commented out:
+        # access_log off;
+        # expires 3d;
+    }
+    
+    # SmartAdmin fonts in new theme
+    location ~* ^\/templates\/skin\/wcgnew\/smartadmin\/fonts\/(.+)\.(js|htc|ico|css|jpg|jpeg|gif|png|zip|tgz|gz|rar|bz2|doc|xls|exe|pdf|ppt|txt|tar|wav|bmp|rtf|htm|xsl|ttf|html|woff|json2|json|eot|svg)$ {
+        auth_basic off;
+        root /home/kerby/writercenter.ru/www/;
+        # Note: In production these are commented out:
+        # access_log off;
+        # expires 3d;
+    }
+    
+    # Special authentication bypass locations
+    location ^~/dd72cf97a3ffa429683e8871fdf45787.html {
+        auth_basic off;
+        allow all;
+        root /home/kerby/writercenter.ru/www/;
+    }
+    
+    location ^~/plugins/autoopenid/include/xd_receiver.html {
+        auth_basic off;
+        allow all;
+        root /home/kerby/writercenter.ru/www/;
+    }
+    
+    location ^~/plugins/openid/include/xd_receiver.html {
+        auth_basic off;
+        allow all;
+        root /home/kerby/writercenter.ru/www/;
+    }
+
+    # Pass PHP scripts to PHP-FPM
+    location ~ \.php$ {
+        if ($maintenance = 1) {
+            return 503;
+        }
+        fastcgi_split_path_info ^(.+\.php)(/.+)$;
+        fastcgi_pass php:9000;
+        fastcgi_index index.php;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        include fastcgi_params;
+    }
+
+    location /nginx_status {
+        stub_status on;
+        access_log off;
+        allow 127.0.0.1;
+        allow 172.0.0.0/8;  # Allow all 172.x.x.x Docker networks
+        deny all;
+    }
+
+    location ~ ^/(php-fpm-status|php-fpm-ping)$ {
+          access_log off;
+          allow 127.0.0.1;
+          allow 172.0.0.0/8;  # Allow all 172.x.x.x Docker networks
+          deny all;
+          fastcgi_pass php:9000;
+          include fastcgi_params;
+          fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+      }
+
+    # Enhanced security - deny access to hidden files (except .well-known)
+    location ~ /\.(?!well-known).* {
+        deny all;
+    }
+}

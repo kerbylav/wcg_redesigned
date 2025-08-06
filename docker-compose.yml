@@ -1,0 +1,200 @@
+services:
+
+  # PHP-FPM 7.0 service
+  php:
+    build:
+      context: ./php
+      args:
+        USER_UID: ${USER_UID:-1000}
+        USER_GID: ${USER_GID:-1000}
+    user: "${USER_UID:-1000}:${USER_GID:-1000}"
+    volumes:
+      - ./src:/app
+      - ${UPLOADS_VOLUME:-./src/uploads}:/app/uploads
+      - ./php/custom.ini:/usr/local/etc/php/conf.d/custom.ini
+      - ./php/www.conf:/usr/local/etc/php-fpm.d/www.conf
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mailhog:
+        condition: service_healthy
+    environment:
+      - MYSQL_HOST=mysql
+      - MYSQL_DATABASE=${MYSQL_DATABASE}
+      - MYSQL_USER=${MYSQL_USER}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+      - REDIS_HOST=redis
+      - APP_URL=${APP_URL}
+      - APP_TEST=${APP_TEST}
+      - WCG_MAIL_SERVER=${WCG_MAIL_SERVER}
+      - WCG_MAIL_PORT=${WCG_MAIL_PORT}
+      - XDEBUG_ENABLED=${XDEBUG_ENABLED:-false}
+    networks:
+      - default
+      - writercenterru_mail_network
+    healthcheck:
+      test: ["CMD-SHELL", "SCRIPT_NAME=/php-fpm-ping SCRIPT_FILENAME=/php-fpm-ping REQUEST_METHOD=GET cgi-fcgi -bind -connect 127.0.0.1:9000 | grep 'pong' || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  # PHP Cron service for scheduled tasks
+  php-cron:
+    build:
+      context: ./docker/php-cron
+      additional_contexts:
+        php_base: service:php
+    # Run as root (crond requires it, but cron jobs run as www-data)
+    # user: "1000:1000"
+    volumes:
+      - ./src:/app
+      - ${UPLOADS_VOLUME:-./src/uploads}:/app/uploads
+      - ./php/custom.ini:/usr/local/etc/php/conf.d/custom.ini
+      - ./php/www.conf:/usr/local/etc/php-fpm.d/www.conf
+      - ./docker/php-cron/crontab:/tmp/crontab-mount:ro
+      - ./logs:/logs
+    depends_on:
+      php:  # Ensure PHP image is built first
+        condition: service_started
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mailhog:
+        condition: service_healthy
+    environment:
+      # Copy all environment variables from php service
+      - MYSQL_HOST=mysql
+      - MYSQL_DATABASE=${MYSQL_DATABASE}
+      - MYSQL_USER=${MYSQL_USER}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+      - REDIS_HOST=redis
+      - APP_URL=${APP_URL}
+      - APP_TEST=${APP_TEST}
+      - WCG_MAIL_SERVER=${WCG_MAIL_SERVER}
+      - WCG_MAIL_PORT=${WCG_MAIL_PORT}
+      - XDEBUG_ENABLED=${XDEBUG_ENABLED:-false}
+    networks:
+      - default
+      - writercenterru_mail_network
+    restart: unless-stopped
+
+  # Image Optimizer service
+  image-optimizer:
+    build:
+      context: ./docker/image-optimizer
+      args:
+        USER_UID: ${USER_UID:-1000}
+        USER_GID: ${USER_GID:-1000}
+    environment:
+      - IMAGE_OPTIMIZATION_INTERVAL_HOURS=${IMAGE_OPTIMIZATION_INTERVAL_HOURS:-2}
+      - IMAGE_OPTIMIZATION_AGE_DAYS=${IMAGE_OPTIMIZATION_AGE_DAYS:-7}
+    volumes:
+      - ${UPLOADS_VOLUME:-./src/uploads}:/data/uploads
+      - ${UPLOADS_VOLUME:-./src/uploads}:/app/uploads
+      - ./logs/image-optimizer:/var/log/cron
+    cap_add:
+      - SYS_NICE
+      - SETGID
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/healthcheck.sh"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+
+  # Nginx web server
+  nginx:
+    build:
+      context: ./nginx/build
+      args:
+        USER_UID: ${USER_UID:-1000}
+        USER_GID: ${USER_GID:-1000}
+    volumes:
+      - ./logs/nginx:/var/log/nginx
+      - ./src:/app
+      - ${UPLOADS_VOLUME:-./src/uploads}:/app/uploads
+      - ./nginx/conf.d:/etc/nginx/conf.d
+    environment:
+      - APP_URL=${APP_URL:-https://redesigned.writercenter.test}
+      - ALLOWED_IPS=${ALLOWED_IPS:-}
+    depends_on:
+      php:
+        condition: service_healthy
+    networks:
+      - default
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+
+  # MySQL database
+  mysql:
+    image: mysql:8.0
+    platform: linux/amd64  # Force x86 emulation for ARM64 compatibility
+    volumes:
+      - ${DATA_VOLUME}:/var/lib/mysql
+      - ./mysql/my.cnf:/etc/mysql/conf.d/my.cnf
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_DATABASE=${MYSQL_DATABASE}
+      - MYSQL_USER=${MYSQL_USER}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+    command: --host-cache-size=0
+    networks:
+      - default
+    healthcheck:
+      test: ["CMD", "mysql", "-h", "127.0.0.1", "-u${MYSQL_USER}", "-p${MYSQL_PASSWORD}", "-e", "SELECT 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    stop_grace_period: 60s  # Give MySQL 60 seconds to perform graceful shutdown
+    stop_signal: SIGTERM     # Use SIGTERM for graceful shutdown
+    restart: unless-stopped
+
+  # Redis 6 cache
+  redis:
+    image: redis:6
+    volumes:
+      - redis_data:/data
+    networks:
+      - default
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+
+  # Mail server (MailHog) - for development/testing
+  mailhog:
+    image: mailhog/mailhog
+    networks:
+      - default
+    healthcheck:
+      test: ["CMD-SHELL", "netstat -tln | grep -q ':1025 ' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+  redis_data:
+
+networks:
+  default:
+  writercenterru_mail_network:
+    external: true
+    name: writercenterru_mail_network

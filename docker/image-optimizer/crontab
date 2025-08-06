@@ -1,0 +1,2 @@
+# Image optimization - schedule will be generated dynamically
+# Template: 01 */INTERVAL_HOURS * * * /scripts/optimize.sh >> /var/log/cron/optimization.log 2>&1
