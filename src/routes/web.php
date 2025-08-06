@@ -103,3 +103,7 @@ Route::middleware('auth')->group(function () {
 Route::get('/offline.html', function () {
     return response()->file(public_path('offline.html'));
 });
+
+Route::get('/responsive-page.html', function () {
+    return response()->file(public_path('responsive-page.html'));
+});

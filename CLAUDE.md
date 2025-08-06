@@ -207,6 +207,7 @@ DB_PASSWORD=app_password
 
 ## Claude Code Guidelines
 
+- **EXTREMELY IMPORTANT**: You have ALWAYS keep track of the folder you are in. Root folder is for infrastructure and playwright execution. `src/` folder is for the project codebase. KEEP IT IN MIND ALWAYS!
 - **EXTREMELY IMPORTANT**: You should NEVER perform any actions outside of current working directory!
 - **EXTREMELY IMPORTANT**: Do not commit or push changes to git unless instructed!
 - **EXTREMELY IMPORTANT**: Never make changes to production server data unless explicitly instructed and confirmed!
