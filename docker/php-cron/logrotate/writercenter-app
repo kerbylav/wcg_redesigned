@@ -1,5 +1,5 @@
 # WriterCenter Application Logs
-/app/logs/*.log {
+/logs/*.log {
     daily
     rotate 14
     compress
@@ -23,6 +23,6 @@
     sharedscripts
     postrotate
         # Log rotation event
-        echo "$(date '+%Y-%m-%d %H:%M:%S') - Rotated application logs" >> /app/logs/logrotate.log
+        echo "$(date '+%Y-%m-%d %H:%M:%S') - Rotated application logs" >> /logs/logrotate.log
     endscript
 }

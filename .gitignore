@@ -1,0 +1,29 @@
+/.idea
+/mailhog/auth.txt
+/nginx/conf.d/default.conf
+
+.env
+docker-compose.override.yml
+
+# Mail server data
+/docker-data/
+*.pem
+*.key
+
+# Log files
+logs/
+
+# Backup files
+docker/image-optimizer/backups/
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+node_modules/
+package-lock.json
+
+# Temporary scripts (keep directory structure)
+/temp/scripts/*
+!/temp/scripts/.gitkeep

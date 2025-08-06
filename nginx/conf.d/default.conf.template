@@ -5,13 +5,13 @@ map_hash_max_size 16384;
 # Include redirect map if it exists
 map $request_uri $redirect_target {
     default "";
-    include /home/kerby/writercenter.ru/www/nginx-redirects.map;
+    include /app/public/nginx-redirects.map;
 }
 
 server {
     listen 80;
     server_name ${SERVER_NAME};
-    root /home/kerby/writercenter.ru/www;
+    root /app/public;
     index index.php index.html;
 
     charset utf-8;
@@ -218,7 +218,7 @@ server {
     # Concept files (requires different root)
     location ~* ^\/concept\/.+$ {
         auth_basic off;
-        root /home/lodinrus/;
+        root /concept;
         access_log off;
         expires 2w;
     }
@@ -226,7 +226,7 @@ server {
     # SmartAdmin assets
     location ~* ^\/smartadmin\/(.+)\.(js|htc|ico|css|jpg|jpeg|gif|png|zip|tgz|gz|rar|bz2|doc|xls|exe|pdf|ppt|txt|tar|wav|bmp|rtf|htm|xsl|ttf|html|woff|json2|json|eot|svg)$ {
         auth_basic off;
-        root /home/kerby/writercenter.ru/www/;
+        root /app/public/;
         # Note: In production these are commented out:
         # access_log off;
         # expires 3d;
@@ -235,7 +235,7 @@ server {
     # SmartAdmin fonts in new theme
     location ~* ^\/templates\/skin\/wcgnew\/smartadmin\/fonts\/(.+)\.(js|htc|ico|css|jpg|jpeg|gif|png|zip|tgz|gz|rar|bz2|doc|xls|exe|pdf|ppt|txt|tar|wav|bmp|rtf|htm|xsl|ttf|html|woff|json2|json|eot|svg)$ {
         auth_basic off;
-        root /home/kerby/writercenter.ru/www/;
+        root /app/public/;
         # Note: In production these are commented out:
         # access_log off;
         # expires 3d;
@@ -245,19 +245,19 @@ server {
     location ^~/dd72cf97a3ffa429683e8871fdf45787.html {
         auth_basic off;
         allow all;
-        root /home/kerby/writercenter.ru/www/;
+        root /app/public/;
     }
     
     location ^~/plugins/autoopenid/include/xd_receiver.html {
         auth_basic off;
         allow all;
-        root /home/kerby/writercenter.ru/www/;
+        root /app/public/;
     }
     
     location ^~/plugins/openid/include/xd_receiver.html {
         auth_basic off;
         allow all;
-        root /home/kerby/writercenter.ru/www/;
+        root /app/public/;
     }
 
     # Pass PHP scripts to PHP-FPM

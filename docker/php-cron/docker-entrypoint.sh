@@ -1,11 +1,6 @@
 #!/bin/sh
 set -e
 
-# Ensure log directory exists with correct permissions
-mkdir -p /app/logs
-touch /app/logs/cron.log
-chown -R www-data:www-data /app/logs
-
 # Initialize logrotate state file
 touch /var/lib/logrotate/logrotate.status
 chmod 0644 /var/lib/logrotate/logrotate.status

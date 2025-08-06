@@ -3,8 +3,8 @@
 pgrep crond > /dev/null || exit 1
 
 # Check if healthcheck file exists and was touched recently (within last 2 minutes)
-if [ -f /app/tmp/cron-healthcheck ]; then
-    if [ $(find /app/tmp/cron-healthcheck -mmin -2 | wc -l) -eq 0 ]; then
+if [ -f /logs/cron-healthcheck ]; then
+    if [ $(find /logs/cron-healthcheck -mmin -2 | wc -l) -eq 0 ]; then
         echo "Cron jobs may not be running - healthcheck file not updated recently"
         exit 1
     fi

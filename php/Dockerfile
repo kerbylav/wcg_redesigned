@@ -1,4 +1,4 @@
-FROM php:7.0-fpm-alpine
+FROM php:8.4-fpm-alpine
 
 # Build arguments for UID/GID (defaults to 1000)
 ARG USER_UID=1000
@@ -9,7 +9,7 @@ RUN apk add --no-cache shadow && \
     usermod -u ${USER_UID} www-data && \
     groupmod -g ${USER_GID} www-data
 
-# Install system dependencies
+# Install all system dependencies in one layer
 RUN apk add --no-cache \
     freetype-dev \
     libjpeg-turbo-dev \
@@ -19,7 +19,6 @@ RUN apk add --no-cache \
     unzip \
     git \
     curl \
-    # Additional dependencies for missing extensions
     bzip2-dev \
     gmp-dev \
     icu-dev \
@@ -27,77 +26,74 @@ RUN apk add --no-cache \
     libxslt-dev \
     postgresql-dev \
     sqlite-dev \
-    libmcrypt-dev \
     gettext-dev \
-    recode-dev \
-    zlib-dev
+    zlib-dev \
+    libwebp-dev \
+    oniguruma-dev \
+    linux-headers \
+    tidyhtml-dev \
+    tidyhtml-libs \
+    fcgi
 
 # Configure GD extension
 RUN docker-php-ext-configure gd \
-    --with-freetype-dir=/usr/include/ \
-    --with-jpeg-dir=/usr/include/ \
-    --with-png-dir=/usr/include/
+    --with-freetype \
+    --with-jpeg \
+    --with-webp
 
-# Install core PHP extensions (without tidy for now)
+# Install all PHP extensions in groups for better caching
+# Group 1: Database extensions
 RUN docker-php-ext-install -j$(nproc) \
     mysqli \
     pdo_mysql \
     pdo_pgsql \
     pdo_sqlite \
-    pgsql \
-    zip \
+    pgsql
+
+# Group 2: Image and compression extensions
+RUN docker-php-ext-install -j$(nproc) \
     gd \
-    bcmath \
+    zip \
     bz2 \
-    calendar \
-    exif \
-    gmp \
+    exif
+
+# Group 3: Internationalization and text processing
+RUN docker-php-ext-install -j$(nproc) \
     intl \
     mbstring \
-    mcrypt \
     gettext \
-    recode \
+    bcmath \
+    calendar
+
+# Group 4: System and network extensions
+RUN docker-php-ext-install -j$(nproc) \
     sockets \
     sysvmsg \
     sysvsem \
     sysvshm \
     shmop \
-    xmlrpc \
-    xsl \
-    wddx \
     pcntl \
-    posix \
-    opcache
+    posix
 
-# Install tidy extension separately with workaround and keep runtime libraries
-RUN apk add --no-cache tidyhtml-dev tidyhtml-libs \
-    && ln -s /usr/include/tidybuffio.h /usr/include/buffio.h \
-    && docker-php-ext-install tidy
+# Group 5: XML and other extensions
+RUN docker-php-ext-install -j$(nproc) \
+    xsl \
+    tidy \
+    opcache \
+    gmp
 
-# Install PECL extensions
-RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
-    && pecl install redis-5.3.7 \
-    && pecl install igbinary-3.0.0 \
-    && pecl install msgpack-2.0.3 \
-    && pecl install apcu-5.1.17 \
-    && pecl install apcu_bc-1.0.5 \
-    && pecl install xdebug-2.5.5 \
-    && docker-php-ext-enable redis igbinary msgpack apcu xdebug \
-    && apk del .build-deps
+# Install PECL extensions (consolidate to reduce layers)
+RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS && \
+    pecl install redis && \
+    pecl install igbinary && \
+    pecl install msgpack && \
+    pecl install xdebug && \
+    pecl install xmlrpc-beta && \
+    docker-php-ext-enable redis igbinary msgpack xdebug xmlrpc && \
+    apk del .build-deps
 
 # Install Composer
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
-
-# Install fcgi for health checks
-RUN apk add --no-cache fcgi
-
-# Create necessary directories with proper permissions
-RUN mkdir -p /app/logs \
-    && mkdir -p /app/tmp/uploads \
-    && chown -R www-data:www-data /app/logs \
-    && chown -R www-data:www-data /app/tmp \
-    && chmod 755 /app/logs \
-    && chmod 755 /app/tmp
 
 # Set working directory
 WORKDIR /app
@@ -106,13 +102,15 @@ WORKDIR /app
 COPY docker-entrypoint.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
-# Configure Xdebug 2 settings (for PHP 7.0 we use Xdebug 2.5.5)
-RUN echo "xdebug.remote_enable=1" >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini \
-    && echo "xdebug.remote_autostart=0" >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini \
-    && echo "xdebug.remote_host=host.docker.internal" >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini \
-    && echo "xdebug.remote_port=9000" >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini \
-    && echo "xdebug.idekey=PHPSTORM" >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini \
-    && echo "xdebug.remote_log=/tmp/xdebug.log" >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini
+# Configure Xdebug 3 settings
+RUN { \
+        echo "xdebug.mode=debug"; \
+        echo "xdebug.start_with_request=no"; \
+        echo "xdebug.client_host=host.docker.internal"; \
+        echo "xdebug.client_port=9003"; \
+        echo "xdebug.idekey=PHPSTORM"; \
+        echo "xdebug.log=/tmp/xdebug.log"; \
+    } >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini
 
 # Disable Xdebug by default
 RUN mv /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini.disabled

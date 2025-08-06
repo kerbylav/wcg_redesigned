@@ -13,12 +13,6 @@ For comprehensive documentation, see the [`docs/`](docs/) directory, particularl
 
 ## Tech Stack
 
-- **Backend**: PHP 7.0 (runs in Docker via PHP-FPM)
-- **Framework**: LiveStreet CMS (custom MVC framework)
-- **Database**: MySQL 8.0
-- **Cache**: Redis 6
-- **Template Engine**: Smarty
-- **Frontend**: Mootools for JS, Vue.js components in `./src/`
 - **Email**: MailHog for development, Postfix for production
 - **Container**: Docker with docker-compose
 
@@ -77,99 +71,10 @@ vendor/bin/phpunit tests/Unit/TestExporter.php
 ```
 
 
-## Architecture Overview
-
-### Core Structure
-
-The application follows a modular MVC architecture:
-
-- **Engine** (`/src/www/engine/`): Core framework classes
-  - `Engine.class.php`: Main engine class that bootstraps the application
-  - `Router.class.php`: Handles URL routing to actions
-  - `Module.class.php`: Base class for all modules
-  - `Action.class.php`: Base class for controller actions
-
-- **Actions** (`/src/www/classes/actions/`): Controllers that handle HTTP requests
-  - Each action corresponds to a page type (Blog, Topic, Profile, etc.)
-  - Actions extend from `Action.class.php`
-
-- **Modules** (`/src/www/classes/modules/`): Business logic components
-  - `User`: User management and authentication
-  - `Blog`: Blog functionality
-  - `Topic`: Topic/article management
-  - `Comment`: Comment system
-  - `ACL`: Access control lists
-
-- **Plugins** (`/src/www/plugins/`): Extensible plugin system
-  - Each plugin has its own directory with classes, templates, and config
-  - Plugins can hook into system events and extend functionality
-
-### Database
-
-The application uses MySQL with an ORM layer:
-- Base ORM classes: `EntityORM`, `MapperORM`, `ModuleORM`
-- Database name: `wcg_test` (development)
-- Connection is managed through the module system
-
-### Templates
-
-- Located in `/src/www/templates/skin/`
-- Uses Smarty template engine
-- Compiled templates cached in `/src/www/templates/compiled/`
-
-### Background Processing
-
-- Background tasks handled by PHP cron service
-- Tasks include email sending, report generation, project imports
-- Uses lock files to prevent concurrent execution
-
-### Caching
-
-- Redis: Used for general caching
-
-### Frontend Components
-
-- Vue.js components in `/src/www/` for interactive features:
-  - Action lists
-  - Editorial windows
-  - Filters and pagination
-  - Components are not built with a bundler - loaded directly
-
-## Important Directories
-
-- `/src/`: Main application code
-- `/src/config/`: Configuration files
-- `/src/engine/`: Core framework files
-- `/src/classes/`: Application-specific classes
-- `/src/plugins/`: Plugin directory
-- `/src/templates/`: Smarty templates
-- `/src/uploads/`: User uploaded files
-- `/src/logs/`: Application logs
-- `/src/tmp/`: Temporary files and locks
-
 ## Development Notes
 
 - The application runs at the path `/app/` inside containers
 - File permissions are set to user 1000:1000 in containers
-- Error reporting is enabled in development (see index.php)
-- Profiler logs are written to `/src/logs/`
-- Multiple cron jobs run various maintenance tasks (see `/src/include/cron/`)
-
-## Documentation
-
-Comprehensive documentation is available in the `docs/` directory:
-
-- [Quick Start Guide](docs/getting-started/quick-start.md)
-- [Development Setup](docs/development/setup.md)
-- [Testing Guide](docs/development/testing.md)
-- [Plugin Development](docs/development/plugins.md)
-- [Troubleshooting](docs/operations/troubleshooting.md)
-- [Network Configuration](docs/configuration/networking.md)
-- [Mail Server Setup](docs/mail-server/setup.md)
-
-## Quick Reference
-
-See [Quick Reference](docs/QUICK_REFERENCE.md) for common commands and tasks.
 
 ## Docker Guidelines
 
@@ -186,44 +91,6 @@ See [Quick Reference](docs/QUICK_REFERENCE.md) for common commands and tasks.
 ## Repository Structure
 
 - **IMPORTANT**: The `./src/` directory contains the application code
-- Files in `./src/` can exist uncommitted in the main repository - this is normal
-- Only commit files from `./src/` to the main repository if **explicitly instructed**
-- The WriterCenter application code in `./src/www/` is managed independently
-
-## Production Server Access
-
-### Connection Details
-- **SSH Access**: `forge@host3.kerby.pro`
-- **Project Path**: `/home/forge/writercenter.ru/`
-- **Environment**: Docker-based (same structure as development)
-
-### Important Guidelines
-- **NEVER make changes to production data unless explicitly instructed and confirmed**
-- **Always test scripts locally before running on production**
-- **Clean up any test files created on production after debugging**
-
-### Working with Production
-1. Production uses the same Docker structure as development
-2. Database credentials are in `.env` file - use `source .env` to load them
-3. MySQL access: `docker compose exec mysql mysql -u $MYSQL_USER -p$MYSQL_PASSWORD $MYSQL_DATABASE`
-4. PHP container: `docker compose exec php bash`
-5. The `src/www` is a git submodule - check both main repo and submodule status
-
-### Common Production Tasks
-```bash
-# Check Docker containers status
-ssh forge@host3.kerby.pro "cd /home/forge/writercenter.ru && docker compose ps"
-
-# View logs
-ssh forge@host3.kerby.pro "cd /home/forge/writercenter.ru && docker compose logs -f [service_name]"
-
-# Access PHP container
-ssh forge@host3.kerby.pro "cd /home/forge/writercenter.ru && docker compose exec php bash"
-
-# Check git status (main repo and source)
-ssh forge@host3.kerby.pro "cd /home/forge/writercenter.ru && git status"
-ssh forge@host3.kerby.pro "cd /home/forge/writercenter.ru/src && git status"
-```
 
 ## Claude Code Guidelines
 
@@ -245,38 +112,3 @@ ssh forge@host3.kerby.pro "cd /home/forge/writercenter.ru/src && git status"
 - Example commands:
   - `npm test -- --project=chromium --reporter=list` - Run tests with Chromium only, no HTML server
   - `npx playwright test temp/scripts/check-issue.js --project=chromium --reporter=list` - Run temp script without blocking
-
-## Icon Design Best Practices
-
-When creating SVG icons for the project (especially for maintenance pages or UI elements):
-
-### Design Principles
-1. **Use thin lines**: Keep stroke-width between 0.75-1.5 for elegance
-2. **Clear visual metaphor**: Every element should serve a purpose
-3. **Minimalist approach**: Remove unnecessary decorative elements
-4. **Professional appearance**: Clean, modern line art style
-
-### Technical Guidelines
-- Use `stroke` instead of thick filled shapes for modern look
-- Main elements: `stroke-width="1"` 
-- Detail lines: `stroke-width="0.75"`
-- Important paths (arrows): `stroke-width="1.25"`
-- Small indicators (LEDs): `r="0.3"` for circles
-- Apply `stroke-linecap="round" stroke-linejoin="round"` for smooth edges
-
-### Example Structure
-```svg
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
-  <!-- Main shapes -->
-  <rect x="2" y="7" width="7" height="10" rx="0.5" />
-  
-  <!-- Detail lines -->
-  <line x1="3.5" y1="9" x2="7.5" y2="9" stroke-width="0.75" />
-  
-  <!-- Status indicators -->
-  <circle cx="4" cy="15" r="0.3" fill="currentColor" />
-  
-  <!-- Directional elements -->
-  <path d="M9.5 12 L14.5 12" stroke-width="1.25" />
-</svg>
-```

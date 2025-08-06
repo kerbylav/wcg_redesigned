@@ -9,8 +9,9 @@ services:
         USER_GID: ${USER_GID:-1000}
     user: "${USER_UID:-1000}:${USER_GID:-1000}"
     volumes:
+      - ./logs:/logs
       - ./src:/app
-      - ${UPLOADS_VOLUME:-./src/uploads}:/app/uploads
+      - ${UPLOADS_VOLUME:-./uploads}:/uploads
       - ./php/custom.ini:/usr/local/etc/php/conf.d/custom.ini
       - ./php/www.conf:/usr/local/etc/php-fpm.d/www.conf
     depends_on:
@@ -52,7 +53,7 @@ services:
     # user: "1000:1000"
     volumes:
       - ./src:/app
-      - ${UPLOADS_VOLUME:-./src/uploads}:/app/uploads
+      - ${UPLOADS_VOLUME:-./uploads}:/uploads
       - ./php/custom.ini:/usr/local/etc/php/conf.d/custom.ini
       - ./php/www.conf:/usr/local/etc/php-fpm.d/www.conf
       - ./docker/php-cron/crontab:/tmp/crontab-mount:ro
@@ -94,8 +95,8 @@ services:
       - IMAGE_OPTIMIZATION_INTERVAL_HOURS=${IMAGE_OPTIMIZATION_INTERVAL_HOURS:-2}
       - IMAGE_OPTIMIZATION_AGE_DAYS=${IMAGE_OPTIMIZATION_AGE_DAYS:-7}
     volumes:
-      - ${UPLOADS_VOLUME:-./src/uploads}:/data/uploads
-      - ${UPLOADS_VOLUME:-./src/uploads}:/app/uploads
+      - ${UPLOADS_VOLUME:-./uploads}:/data/uploads
+      - ${UPLOADS_VOLUME:-./uploads}:/uploads
       - ./logs/image-optimizer:/var/log/cron
     cap_add:
       - SYS_NICE
@@ -118,7 +119,7 @@ services:
     volumes:
       - ./logs/nginx:/var/log/nginx
       - ./src:/app
-      - ${UPLOADS_VOLUME:-./src/uploads}:/app/uploads
+      - ${UPLOADS_VOLUME:-./uploads}:/uploads
       - ./nginx/conf.d:/etc/nginx/conf.d
     environment:
       - APP_URL=${APP_URL:-https://redesigned.writercenter.test}

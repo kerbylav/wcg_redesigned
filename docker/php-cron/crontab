@@ -3,30 +3,3 @@
 # Format: min hour day month weekday command
 # Last updated: Testing dynamic crontab loading
 
-# Email notifications - every 2 minutes
-*/2 * * * * cd /app && php -d memory_limit=256M include/cron/notify.php >> /app/logs/notify_l.log 2>&1
-
-# Hosting notifications - 12th and 16th of each month at 7:00 AM
-00 7 12 * * cd /app && php -d memory_limit=256M include/cron/hostingMailNotify.php >> /app/logs/hosting.log 2>&1
-00 7 16 * * cd /app && php -d memory_limit=256M include/cron/hostingMailNotify.php >> /app/logs/hosting.log 2>&1
-
-# Club new month processing - 1st of each month at midnight
-0 0 1 * * cd /app && php -d memory_limit=256M include/cron/clubNewMonth.php >> /app/logs/clubNewMonthCron.log 2>&1
-
-# Daily tasks
-12 1 * * * cd /app && php -d memory_limit=256M include/cron/dailyClubMember.php >> /app/logs/dailyClubMember.log 2>&1
-02 4 * * * cd /app && php -d memory_limit=256M include/cron/delete_readme_needbeta.php >> /app/logs/delete_stuff.log 2>&1
-12 4 * * * cd /app && php -d memory_limit=256M include/cron/delete_comments.php >> /app/logs/delete_comments.log 2>&1
-
-# Hourly tasks
-55 * * * * cd /app && php -d memory_limit=256M include/cron/update_act_rating.php >> /app/logs/update_act_rating.log 2>&1
-31 * * * * cd /app && php -d memory_limit=256M include/cron/calcWritingStatisticsHourly.php >> /app/logs/cwh.log 2>&1
-
-# Daily statistics calculation at 2:01 AM
-01 2 * * * cd /app && php -d memory_limit=256M include/cron/calcWritingStatisticsHourly.php daily >> /app/logs/cwhd.log 2>&1
-
-# Generate nginx redirect map - daily at 3:30 AM
-30 3 * * * cd /app && php -d memory_limit=1024M include/cron/generate_redirect_map.php >> /app/logs/redirect_map.log 2>&1
-
-# Cleanup old database records - daily at 4:00 AM
-00 4 * * * cd /app && php -d memory_limit=256M include/cron/cleanup_old_records.php >> /app/logs/cleanup_old_records.log 2>&1
