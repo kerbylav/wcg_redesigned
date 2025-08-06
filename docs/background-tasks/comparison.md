@@ -1,6 +1,6 @@
 # Task System Implementation Guide
 
-This guide provides information about implementing background task systems in WriterCenter and choosing appropriate approaches for different use cases.
+This guide provides information about implementing background task systems in Мастерская писателей and choosing appropriate approaches for different use cases.
 
 ## Table of Contents
 
@@ -40,7 +40,7 @@ function processEmailQueue() {
 ```
 
 **Characteristics:**
-- Built into WriterCenter core
+- Built into Мастерская писателей core
 - Scheduled execution via cron daemon
 - Simple queue mechanism
 - Lock file protection

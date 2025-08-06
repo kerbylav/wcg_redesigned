@@ -19,7 +19,7 @@ return [
     */
 
     'manifest' => [
-        'name' => 'WriterCenter',
+        'name' => 'Мастерская писателей',
         'short_name' => 'WC',
         'background_color' => '#1f2937',
         'display' => 'standalone',

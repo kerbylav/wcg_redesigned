@@ -80,7 +80,7 @@ Create `monitoring/healthcheck.sh`:
 SERVICES=("php-cron" "image-optimizer" "mysql-backup")
 UNHEALTHY=0
 
-echo "=== WriterCenter Services Health Check ==="
+echo "=== Мастерская писателей Services Health Check ==="
 echo "Timestamp: $(date)"
 echo ""
 
@@ -237,7 +237,7 @@ Create `monitoring/alert.sh`:
 # Send email alerts for service failures
 
 RECIPIENT="admin@example.com"
-SUBJECT="WriterCenter Service Alert"
+SUBJECT="Мастерская писателей Service Alert"
 
 # Run health check
 OUTPUT=$(/path/to/monitoring/healthcheck.sh 2>&1)
@@ -267,7 +267,7 @@ EXITCODE=$?
 
 if [ $EXITCODE -ne 0 ]; then
     curl -X POST -H 'Content-type: application/json' \
-        --data "{\"text\":\"WriterCenter Alert:\n\`\`\`$OUTPUT\`\`\`\"}" \
+        --data "{\"text\":\"Мастерская писателей Alert:\n\`\`\`$OUTPUT\`\`\`\"}" \
         "$WEBHOOK_URL"
 fi
 ```

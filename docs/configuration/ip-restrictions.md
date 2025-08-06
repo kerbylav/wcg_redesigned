@@ -1,10 +1,10 @@
 # IP Access Restrictions
 
-This document describes how to configure IP-based access restrictions for the WriterCenter application.
+This document describes how to configure IP-based access restrictions for the Мастерская писателей application.
 
 ## Overview
 
-WriterCenter supports IP-based access restrictions at the nginx level. When configured, only requests from whitelisted IP addresses will be allowed to access the site. All other requests will receive an access denied page.
+Мастерская писателей supports IP-based access restrictions at the nginx level. When configured, only requests from whitelisted IP addresses will be allowed to access the site. All other requests will receive an access denied page.
 
 ## Configuration
 
@@ -80,7 +80,7 @@ The IP restrictions are implemented using nginx's `allow` and `deny` directives 
 
 ### Real IP Detection
 
-WriterCenter's nginx configuration includes comprehensive real IP detection to ensure IP restrictions work correctly even when:
+Мастерская писателей's nginx configuration includes comprehensive real IP detection to ensure IP restrictions work correctly even when:
 - Running inside Docker containers
 - Behind reverse proxies
 - Behind Cloudflare or other CDNs

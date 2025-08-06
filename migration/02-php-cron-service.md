@@ -1,6 +1,6 @@
 # Phase 1: PHP Cron Service
 
-This service handles all PHP-based cron jobs from the WriterCenter application. It extends the existing PHP service image to ensure consistency with the main application.
+This service handles all PHP-based cron jobs from the Мастерская писателей application. It extends the existing PHP service image to ensure consistency with the main application.
 
 ## Directory Structure
 ```
@@ -58,7 +58,7 @@ ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 
 ## Crontab Configuration
 ```cron
-# WriterCenter PHP Cron Jobs
+# Мастерская писателей PHP Cron Jobs
 # Note: All paths are relative to /home/kerby/writercenter.ru/www
 
 # Email notifications - every 2 minutes

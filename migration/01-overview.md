@@ -1,4 +1,4 @@
-# WriterCenter Cron Migration - Overview
+# Мастерская писателей Cron Migration - Overview
 
 ## Goals
 

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-WriterCenter is a Laravel-based content management system for writers. It's being redesigned with Laravel 12 to provide a modern social networking platform that includes features like blogs, topics, comments, user profiles, and various writing-related tools.
+Мастерская писателей is a Laravel-based content management system for writers. It's being redesigned with Laravel 12 to provide a modern social networking platform that includes features like blogs, topics, comments, user profiles, and various writing-related tools.
 
 ## Tech Stack
 
@@ -210,9 +210,12 @@ DB_PASSWORD=app_password
 - **EXTREMELY IMPORTANT**: You should NEVER perform any actions outside of current working directory!
 - **EXTREMELY IMPORTANT**: Do not commit or push changes to git unless instructed!
 - **EXTREMELY IMPORTANT**: Never make changes to production server data unless explicitly instructed and confirmed!
+- **EXTREMELY IMPORTANT**: When checking Laravel logs, ALWAYS take at least 200 lines (tail -200) because Laravel has very long stack traces and the actual error message is often at the beginning!
+- **IMPORTANT**: Always use the context7 MCP server to get up-to-date documentation for any package, framework, or library. Use `mcp__context7__resolve-library-id` first to get the library ID, then `mcp__context7__get-library-docs` to fetch the documentation.
 
 ## Playwright Testing Guidelines
-
+- 
+- **IMPORTANT**: All Playwright scripts should be created and run from the root project's folder, not `src`
 - **IMPORTANT**: All Playwright scripts for checking/fixing problems MUST be placed in the `temp/scripts` folder
 - **IMPORTANT**: When testing with Playwright, test ONLY with Chromium unless explicitly told otherwise (use `--project=chromium`)
 - **IMPORTANT**: Playwright test commands MUST NOT require user input or Ctrl+C to break - use `--reporter=list` or `--reporter=line` to avoid HTML report server

@@ -11,7 +11,7 @@ This guide covers routine maintenance tasks for the Docker-based cron services.
 #!/bin/bash
 # Daily health check script
 
-echo "=== WriterCenter Daily Health Check ==="
+echo "=== Мастерская писателей Daily Health Check ==="
 echo "Date: $(date)"
 echo
 

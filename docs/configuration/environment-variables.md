@@ -1,6 +1,6 @@
 # Environment Variables Reference
 
-This document provides a comprehensive reference for all environment variables used in WriterCenter. These variables can be configured in your `.env` file.
+This document provides a comprehensive reference for all environment variables used in Мастерская писателей. These variables can be configured in your `.env` file.
 
 ## Table of Contents
 
@@ -79,10 +79,10 @@ MAIL_HOSTNAME=mail.writercenter.ru
 # Mail domain
 MAIL_DOMAIN=writercenter.ru
 
-# WriterCenter mail server (mailhog for dev, SMTP host for prod)
+# Мастерская писателей mail server (mailhog for dev, SMTP host for prod)
 WCG_MAIL_SERVER=mailhog
 
-# WriterCenter mail port
+# Мастерская писателей mail port
 WCG_MAIL_PORT=1025
 ```
 

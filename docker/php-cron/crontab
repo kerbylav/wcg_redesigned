@@ -1,4 +1,4 @@
-# WriterCenter PHP Cron Jobs
+# Мастерская писателей PHP Cron Jobs
 # Note: All paths are relative to /app
 # Format: min hour day month weekday command
 # Last updated: Testing dynamic crontab loading

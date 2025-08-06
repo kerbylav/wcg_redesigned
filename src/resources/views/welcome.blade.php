@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title>WriterCenter</title>
+        <title>Мастерская писателей</title>
         
         <!-- PWA Meta Tags -->
         @PwaHead

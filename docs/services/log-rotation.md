@@ -1,6 +1,6 @@
 # Log Rotation Service
 
-The Log Rotation service is a Docker-based solution that automatically manages log files across the WriterCenter application, preventing unbounded disk usage while preserving important historical data. This service runs within the php-cron container, executing daily rotations with configurable retention policies.
+The Log Rotation service is a Docker-based solution that automatically manages log files across the Мастерская писателей application, preventing unbounded disk usage while preserving important historical data. This service runs within the php-cron container, executing daily rotations with configurable retention policies.
 
 ## Table of Contents
 

@@ -1,4 +1,4 @@
-# Global settings for WriterCenter logs
+# Global settings for Мастерская писателей logs
 # Include all sub-configurations
 include /etc/logrotate.d/writercenter-*
 

@@ -1,6 +1,6 @@
-# WriterCenter Documentation
+# Мастерская писателей Documentation
 
-Welcome to the WriterCenter documentation. This guide provides comprehensive information about the WriterCenter platform, its architecture, and development practices.
+Welcome to the Мастерская писателей documentation. This guide provides comprehensive information about the Мастерская писателей platform, its architecture, and development practices.
 
 ## Documentation Structure
 
@@ -13,7 +13,7 @@ Welcome to the WriterCenter documentation. This guide provides comprehensive inf
 
 ### Background Task Processing
 
-Complete documentation for WriterCenter's background task systems:
+Complete documentation for Мастерская писателей's background task systems:
 
 1. **[Background Tasks Overview](background-tasks/overview.md)**
    - Task processing architecture
@@ -69,7 +69,7 @@ Documentation for Docker-based infrastructure services:
 ## Key Concepts
 
 ### Background Processing
-WriterCenter uses PHP cron for background task processing:
+Мастерская писателей uses PHP cron for background task processing:
 - Handles core operations (email, imports, sync)
 - Scheduled tasks via Docker container
 

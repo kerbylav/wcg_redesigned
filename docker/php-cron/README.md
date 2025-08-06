@@ -1,6 +1,6 @@
 # PHP Cron Service
 
-This service handles all PHP-based cron jobs for WriterCenter.
+This service handles all PHP-based cron jobs for Мастерская писателей.
 
 ## Features
 

@@ -1,6 +1,6 @@
 # Logrotate Monitoring Scripts
 
-This directory contains monitoring scripts for the WriterCenter logrotate implementation.
+This directory contains monitoring scripts for the Мастерская писателей logrotate implementation.
 
 ## Scripts
 

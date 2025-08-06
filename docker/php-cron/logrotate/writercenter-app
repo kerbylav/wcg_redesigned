@@ -1,4 +1,4 @@
-# WriterCenter Application Logs
+# Мастерская писателей Application Logs
 /logs/*.log {
     daily
     rotate 14

@@ -1,6 +1,6 @@
-# WriterCenter Quick Reference
+# Мастерская писателей Quick Reference
 
-Common commands and operations for WriterCenter development and maintenance.
+Common commands and operations for Мастерская писателей development and maintenance.
 
 ## Table of Contents
 
@@ -279,7 +279,7 @@ alias dcdown='docker-compose down'
 alias dcps='docker-compose ps'
 alias dclogs='docker-compose logs -f'
 
-# WriterCenter specific
+# Мастерская писателей specific
 alias wc-php='docker-compose exec php'
 alias wc-mysql='docker-compose exec mysql mysql -u app_user -papp_password wcg_test'
 alias wc-optimize='docker-compose exec -u optimizer image-optimizer env IMAGE_OPTIMIZATION_AGE_DAYS=7 /scripts/optimize.sh'

@@ -1,6 +1,6 @@
-# WriterCenter Cron to Docker Migration Guide
+# Мастерская писателей Cron to Docker Migration Guide
 
-This directory contains comprehensive documentation for migrating WriterCenter's legacy cron jobs to a modern Docker-based architecture.
+This directory contains comprehensive documentation for migrating Мастерская писателей's legacy cron jobs to a modern Docker-based architecture.
 
 ## 🚀 Migration Status
 

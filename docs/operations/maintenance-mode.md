@@ -1,6 +1,6 @@
 # Maintenance Mode
 
-WriterCenter includes a simple file-based maintenance mode that can be activated by creating a `maintenance.html` file in the application root directory.
+Мастерская писателей includes a simple file-based maintenance mode that can be activated by creating a `maintenance.html` file in the application root directory.
 
 ## How It Works
 
@@ -45,7 +45,7 @@ rm src/www/maintenance.html
 
 ## Customizing the Maintenance Page
 
-An example maintenance page is provided at `src/www/maintenance.html.example` (in the WriterCenter application repository). You can:
+An example maintenance page is provided at `src/www/maintenance.html.example` (in the Мастерская писателей application repository). You can:
 
 1. Copy and modify the example:
    ```bash
@@ -87,7 +87,7 @@ The `/healthcheck` endpoint remains available during maintenance mode, allowing:
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Технические работы - WriterCenter</title>
+    <title>Технические работы - Мастерская писателей</title>
     <style>
         /* All styles must be inline */
         body {
@@ -112,7 +112,7 @@ The `/healthcheck` endpoint remains available during maintenance mode, allowing:
 <body>
     <div class="maintenance-box">
         <h1>Технические работы</h1>
-        <p>Мы обновляем WriterCenter. Сайт вернется к работе в ближайшее время.</p>
+        <p>Мы обновляем Мастерская писателей. Сайт вернется к работе в ближайшее время.</p>
         <p>Следите за обновлениями в <a href="https://vk.com/writercenter">VK</a></p>
     </div>
 </body>

@@ -1,6 +1,6 @@
 # Docker Health Monitoring Implementation
 
-This document summarizes the comprehensive health monitoring implemented for all services in the WriterCenter Docker Compose stack.
+This document summarizes the comprehensive health monitoring implemented for all services in the Мастерская писателей Docker Compose stack.
 
 ## Overview
 

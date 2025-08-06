@@ -1,6 +1,6 @@
-# Background Task Processing in WriterCenter
+# Background Task Processing in Мастерская писателей
 
-WriterCenter employs PHP cron-based background task processing to handle asynchronous operations. This document provides an overview of the task processing system and its architecture.
+Мастерская писателей employs PHP cron-based background task processing to handle asynchronous operations. This document provides an overview of the task processing system and its architecture.
 
 ## Table of Contents
 
@@ -13,7 +13,7 @@ WriterCenter employs PHP cron-based background task processing to handle asynchr
 
 ## Introduction
 
-WriterCenter uses background tasks for operations that are:
+Мастерская писателей uses background tasks for operations that are:
 - Time-consuming (file imports, mass communications)
 - Resource-intensive (document parsing, data processing)
 - Scheduled or delayed (email notifications, synchronization)
@@ -23,7 +23,7 @@ WriterCenter uses background tasks for operations that are:
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│                   WriterCenter Application               │
+│                   Мастерская писателей Application               │
 ├─────────────────────────────────────────────────────────┤
 │                PHP Cron Task System                     │
 ├─────────────────────────────────────────────────────────┤
@@ -48,7 +48,7 @@ WriterCenter uses background tasks for operations that are:
 The background task system is implemented using PHP cron jobs running in a dedicated Docker container.
 
 **Key Characteristics:**
-- Built into WriterCenter core
+- Built into Мастерская писателей core
 - Scheduled execution via cron daemon
 - Simple queue mechanism
 - Lock file protection
@@ -62,7 +62,7 @@ The background task system is implemented using PHP cron jobs running in a dedic
 - User activity calculations
 
 **Use Cases:**
-- Core WriterCenter operations
+- Core Мастерская писателей operations
 - Document imports and conversions
 - System maintenance tasks
 - Email queue processing

@@ -2,7 +2,7 @@
 
 ## Overview
 
-WriterCenter implements a comprehensive logging system through the `ModuleLogger` class, providing structured logging with multiple severity levels, automatic rotation, and performance profiling capabilities.
+Мастерская писателей implements a comprehensive logging system through the `ModuleLogger` class, providing structured logging with multiple severity levels, automatic rotation, and performance profiling capabilities.
 
 ## Core Components
 
